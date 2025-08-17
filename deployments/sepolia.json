@@ -1,0 +1,34 @@
+{
+  "network": "Sepolia Testnet",
+  "chainId": 11155111,
+  "deployedAt": "2025-01-27",
+  "usdc": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+  "contracts": {
+    "AccountToken": {
+      "proxy": "0x71cBc0DD9E27C87841458347f9AAc2Bf89689A01",
+      "implementation": "0xc7F3F098F352B493Bf1eAd0d16B025af7d0E7909"
+    },
+    "FeeController": {
+      "proxy": "0x4Bcc667697a3d3cB3E11a98A5094524DEEe5944e",
+      "implementation": "0x2cD6D103585DAf96403c3Bf972fD567D239bCDCD"
+    },
+    "Vault": {
+      "proxy": "0x6735B2120D3E71a9AE435eC4433bD02bF7580224",
+      "implementation": "0x608ADD95c73766f309d0e1d40A3863A478103Cd8"
+    },
+    "StakingRewards": {
+      "proxy": "0x0261602C7034a6b802AE8A541EDd38668f47E2f8",
+      "implementation": "0x7AB740644B2B9189DD6fB547CD39853F4664c8A9"
+    }
+  },
+  "configuration": {
+    "fees": {
+      "deposit": "0.5%",
+      "redemption": "0.5%",
+      "staking": "0.25%"
+    },
+    "roles": {
+      "minters": ["Vault", "StakingRewards"]
+    }
+  }
+}

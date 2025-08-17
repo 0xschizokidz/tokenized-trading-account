@@ -1,0 +1,134 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  address     String   @unique
+  email       String?  @unique
+  username    String?  @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isActive    Boolean  @default(true)
+  
+  // Relations
+  transactions Transaction[]
+  stakes       Stake[]
+  
+  @@map("users")
+}
+
+model Transaction {
+  id            String          @id @default(cuid())
+  hash          String          @unique
+  blockNumber   BigInt
+  blockHash     String
+  transactionIndex Int
+  from          String
+  to            String?
+  value         String
+  gasUsed       String
+  gasPrice      String
+  status        TransactionStatus
+  type          TransactionType
+  timestamp     DateTime
+  createdAt     DateTime        @default(now())
+  
+  // Relations
+  userId        String?
+  user          User?           @relation(fields: [userId], references: [id])
+  events        BlockchainEvent[]
+  
+  @@map("transactions")
+}
+
+model BlockchainEvent {
+  id              String   @id @default(cuid())
+  transactionHash String
+  blockNumber     BigInt
+  blockHash       String
+  logIndex        Int
+  address         String
+  eventName       String
+  eventSignature  String
+  data            Json
+  topics          String[]
+  timestamp       DateTime
+  processed       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  
+  // Relations
+  transactionId   String?
+  transaction     Transaction? @relation(fields: [transactionId], references: [id])
+  
+  @@unique([transactionHash, logIndex])
+  @@map("blockchain_events")
+}
+
+model Stake {
+  id          String     @id @default(cuid())
+  userAddress String
+  amount      String
+  lockPeriod  Int
+  startTime   DateTime
+  endTime     DateTime
+  isActive    Boolean    @default(true)
+  rewards     String     @default("0")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  
+  // Relations
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  
+  @@map("stakes")
+}
+
+model ContractAddress {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  address     String   @unique
+  network     String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("contract_addresses")
+}
+
+model SystemConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("system_config")
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REVERTED
+}
+
+enum TransactionType {
+  DEPOSIT
+  REDEEM
+  STAKE
+  UNSTAKE
+  REWARD_CLAIM
+  FEE_COLLECTION
+  TRANSFER
+  APPROVAL
+  OTHER
+}
